@@ -1,5 +1,6 @@
 import { buildApp } from "./app.js";
 import { env } from "./config/env.js";
+import { startScheduler } from "./jobs/scheduler.js";
 
 async function main() {
   const app = await buildApp();
@@ -10,6 +11,8 @@ async function main() {
     app.log.error(err);
     process.exit(1);
   }
+
+  await startScheduler(app.log);
 
   const shutdown = async (signal: string) => {
     app.log.info(`${signal} received, shutting down`);
