@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Dark app background for the launch window in dark mode. -->
+    <color name="worli_splash_bg">#FF0E141B</color>
+</resources>
