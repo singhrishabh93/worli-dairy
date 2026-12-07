@@ -78,37 +78,86 @@ class _StreakCard extends StatelessWidget {
     final progress = (streak.nextMilestone != null && streak.nextMilestone! > 0)
         ? (streak.streak / streak.nextMilestone!).clamp(0.0, 1.0)
         : 1.0;
-    return AppCard(
+    final done = streak.daysToNext == null || streak.nextMilestone == null;
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.lg),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            p.accent.withValues(alpha: 0.18),
+            p.brand.withValues(alpha: 0.10),
+          ],
+        ),
+        border: Border.all(color: p.accent.withValues(alpha: 0.35)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(LucideIcons.flame, color: p.accent),
-              const SizedBox(width: AppSpace.sm),
-              Text('${streak.streak}-day streak',
-                  style: TextStyle(
-                      fontSize: AppFont.title,
-                      fontWeight: FontWeight.w800,
-                      color: p.textPrimary)),
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.accent,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: const Icon(LucideIcons.flame,
+                    color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text('${streak.streak}',
+                          style: TextStyle(
+                              fontSize: AppFont.h1,
+                              fontWeight: FontWeight.w800,
+                              height: 1,
+                              color: p.textPrimary)),
+                      const SizedBox(width: 4),
+                      Text('day streak',
+                          style: TextStyle(
+                              fontSize: AppFont.body,
+                              fontWeight: FontWeight.w600,
+                              color: p.textSecondary)),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text('Keep it going every morning 🔥',
+                      style: TextStyle(
+                          fontSize: AppFont.small, color: p.textSecondary)),
+                ],
+              ),
             ],
           ),
-          const SizedBox(height: AppSpace.md),
+          const SizedBox(height: AppSpace.lg),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 8,
-              backgroundColor: p.surfaceMuted,
+              minHeight: 10,
+              backgroundColor: p.surface,
               valueColor: AlwaysStoppedAnimation(p.accent),
             ),
           ),
           const SizedBox(height: AppSpace.sm),
           Text(
-            streak.daysToNext != null && streak.nextMilestone != null
-                ? '${streak.daysToNext} more deliveries to the ${streak.nextMilestone}-day reward'
-                : 'All milestones reached — amazing!',
-            style: TextStyle(color: p.textSecondary, fontSize: AppFont.small),
+            done
+                ? 'All milestones reached — amazing!'
+                : '${streak.daysToNext} more deliveries to the ${streak.nextMilestone}-day reward',
+            style: TextStyle(
+                color: p.textSecondary,
+                fontSize: AppFont.small,
+                fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -133,6 +182,19 @@ class _OfferCard extends StatelessWidget {
     }
   }
 
+  IconData get _icon {
+    switch (offer.type) {
+      case 'RECHARGE_BONUS':
+        return LucideIcons.wallet;
+      case 'SIGNUP_TRIAL':
+        return LucideIcons.sparkles;
+      case 'PREPAID_FREE_DAYS':
+        return LucideIcons.calendarCheck;
+      default:
+        return LucideIcons.tag;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -141,7 +203,19 @@ class _OfferCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.brandContainer,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(_icon, color: p.brand, size: 20),
+              ),
+              const SizedBox(width: AppSpace.md),
               Expanded(
                 child: Text(offer.title,
                     style: TextStyle(
@@ -149,11 +223,13 @@ class _OfferCard extends StatelessWidget {
                         fontSize: AppFont.bodyLg,
                         color: p.textPrimary)),
               ),
-              if (offer.code != null)
+              if (offer.code != null) ...[
+                const SizedBox(width: AppSpace.sm),
                 StatusPill(offer.code!, tone: PillTone.accent),
+              ],
             ],
           ),
-          const SizedBox(height: AppSpace.xs),
+          const SizedBox(height: AppSpace.sm),
           Text(_subtitle,
               style: TextStyle(color: p.textSecondary, fontSize: AppFont.body)),
           if (offer.isTrial) ...[
