@@ -18,6 +18,66 @@ export const MILESTONES: { days: number; benefitPaise: number }[] = [
   { days: 90, benefitPaise: 9000 }, // ₹90
 ];
 
+export function milestonesReached(streak: number) {
+  return MILESTONES.filter((m) => streak >= m.days);
+}
+
+// ---- Pure helpers (unit-tested; DB wrappers below call these) ----
+
+/** Streak from acted deliveries newest-first: count leading DELIVERED. */
+export function streakFromStatuses(
+  statuses: ("DELIVERED" | "NOT_DELIVERED")[],
+): number {
+  let s = 0;
+  for (const st of statuses) {
+    if (st === "DELIVERED") s += 1;
+    else break;
+  }
+  return s;
+}
+
+export interface BonusCandidate {
+  id: string;
+  valuePaise: number;
+  thresholdPaise: number;
+  eligibility: OfferEligibility;
+  usageLimitPerCustomer: number;
+  used: number;
+}
+
+/** Pick the best recharge bonus the customer qualifies for (or none). */
+export function pickRechargeBonus(
+  candidates: BonusCandidate[],
+  amountPaise: number,
+  isNew: boolean,
+): { offerId: string; bonusPaise: number } | null {
+  for (const o of [...candidates].sort((a, b) => b.valuePaise - a.valuePaise)) {
+    if (amountPaise < o.thresholdPaise) continue;
+    if (o.used >= o.usageLimitPerCustomer) continue;
+    if (o.eligibility === "NEW_CUSTOMER" && !isNew) continue;
+    return { offerId: o.id, bonusPaise: o.valuePaise };
+  }
+  return null;
+}
+
+/** Apply a milk trial flat price (or none) to delivery items -> charge + saving. */
+export function applyTrialToItems(
+  items: ChargeItem[],
+  trialFlatPaise: number | null,
+): { chargedPaise: number; savingPaise: number } {
+  let charged = 0;
+  let full = 0;
+  for (const i of items) {
+    full += i.quantity * i.unitPricePaise;
+    const unit =
+      trialFlatPaise != null && i.category === "MILK"
+        ? trialFlatPaise
+        : i.unitPricePaise;
+    charged += i.quantity * unit;
+  }
+  return { chargedPaise: charged, savingPaise: full - charged };
+}
+
 // ---------------------------------------------------------------------------
 // Recharge bonus (offer type #1) — server-computed, never trusting the client
 // ---------------------------------------------------------------------------
@@ -42,21 +102,29 @@ export async function previewRechargeBonus(
       endDate: { gte: today },
       ...(offerCode ? { code: offerCode } : {}),
     },
-    orderBy: { valuePaise: "desc" },
   });
+  if (offers.length === 0) return { offerId: null, bonusPaise: 0, title: null };
 
+  const isNew = await isNewCustomer(customerId);
+  const candidates: BonusCandidate[] = [];
   for (const o of offers) {
-    if (amountPaise < o.thresholdPaise) continue;
     const used = await prisma.offerRedemption.count({
       where: { offerId: o.id, customerId },
     });
-    if (used >= o.usageLimitPerCustomer) continue;
-    if (o.eligibility === "NEW_CUSTOMER" && !(await isNewCustomer(customerId))) {
-      continue;
-    }
-    return { offerId: o.id, bonusPaise: o.valuePaise, title: o.title };
+    candidates.push({
+      id: o.id,
+      valuePaise: o.valuePaise,
+      thresholdPaise: o.thresholdPaise,
+      eligibility: o.eligibility,
+      usageLimitPerCustomer: o.usageLimitPerCustomer,
+      used,
+    });
   }
-  return { offerId: null, bonusPaise: 0, title: null };
+
+  const pick = pickRechargeBonus(candidates, amountPaise, isNew);
+  if (!pick) return { offerId: null, bonusPaise: 0, title: null };
+  const chosen = offers.find((o) => o.id === pick.offerId)!;
+  return { offerId: pick.offerId, bonusPaise: pick.bonusPaise, title: chosen.title };
 }
 
 async function isNewCustomer(customerId: string): Promise<boolean> {
@@ -144,15 +212,7 @@ export async function computeDeliveryChargePaise(
   items: ChargeItem[],
 ): Promise<{ chargedPaise: number; savingPaise: number }> {
   const trial = await getActiveTrial(customerId, date);
-  let charged = 0;
-  let full = 0;
-  for (const i of items) {
-    full += i.quantity * i.unitPricePaise;
-    const unit =
-      trial && i.category === "MILK" ? trial.flatUnitPaise : i.unitPricePaise;
-    charged += i.quantity * unit;
-  }
-  return { chargedPaise: charged, savingPaise: full - charged };
+  return applyTrialToItems(items, trial ? trial.flatUnitPaise : null);
 }
 
 // ---------------------------------------------------------------------------
@@ -171,12 +231,9 @@ export async function computeStreak(customerId: string): Promise<number> {
     orderBy: { date: "desc" },
     select: { status: true },
   });
-  let streak = 0;
-  for (const d of acted) {
-    if (d.status === "DELIVERED") streak += 1;
-    else break;
-  }
-  return streak;
+  return streakFromStatuses(
+    acted.map((a) => a.status as "DELIVERED" | "NOT_DELIVERED"),
+  );
 }
 
 /** Grant any milestone the customer has reached but not yet earned. */
