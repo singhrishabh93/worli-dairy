@@ -3,6 +3,10 @@ import cors from "@fastify/cors";
 import jwt from "@fastify/jwt";
 import { env, isProd } from "./config/env.js";
 import { nowIST, istDateString } from "./lib/time.js";
+import { registerErrorHandler } from "./lib/errors.js";
+import { authRoutes } from "./modules/auth/auth.routes.js";
+import { catalogueRoutes } from "./modules/catalogue/catalogue.routes.js";
+import { settingsRoutes } from "./modules/settings/settings.routes.js";
 
 /**
  * Build the Fastify app. Kept separate from `main.ts` so tests can spin up an
@@ -26,6 +30,8 @@ export async function buildApp(): Promise<FastifyInstance> {
     secret: env.JWT_SECRET,
   });
 
+  registerErrorHandler(app);
+
   // --- Liveness / readiness ---
   app.get("/health", async () => ({ status: "ok" }));
 
@@ -41,12 +47,13 @@ export async function buildApp(): Promise<FastifyInstance> {
     };
   });
 
-  // --- Feature modules get registered here as they land ---
-  // await app.register(authRoutes, { prefix: "/auth" });
-  // await app.register(catalogueRoutes, { prefix: "/catalogue" });
+  // --- Feature modules ---
+  await app.register(authRoutes, { prefix: "/auth" });
+  await app.register(catalogueRoutes, { prefix: "/catalogue" });
+  await app.register(settingsRoutes, { prefix: "/settings" });
+  // Registered as they land:
   // await app.register(subscriptionRoutes, { prefix: "/subscriptions" });
   // await app.register(walletRoutes, { prefix: "/wallet" });
-  // await app.register(deliveryRoutes, { prefix: "/deliveries" });
   // await app.register(riderRoutes, { prefix: "/rider" });
   // await app.register(adminRoutes, { prefix: "/admin" });
   // await app.register(paymentRoutes, { prefix: "/payments" });
