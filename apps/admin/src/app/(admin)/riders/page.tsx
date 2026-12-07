@@ -38,8 +38,8 @@ export default function RidersPage() {
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !/^\+?\d{10,15}$/.test(phone)) {
-      return toast("Enter a name and a valid phone", "err");
+    if (!name.trim() || !/^\d{10}$/.test(phone)) {
+      return toast("Enter a name and a valid 10-digit phone", "err");
     }
     setBusy(true);
     try {
@@ -109,9 +109,12 @@ export default function RidersPage() {
               <input
                 className="input"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) =>
+                  setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                }
                 placeholder="7000000003"
                 inputMode="numeric"
+                maxLength={10}
               />
             </div>
             <button className="btn-primary w-full" disabled={busy}>

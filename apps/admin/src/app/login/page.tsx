@@ -75,15 +75,21 @@ export default function LoginPage() {
                 <input
                   className="input text-[17px]"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) =>
+                    setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                  }
                   placeholder="9999999999"
                   inputMode="numeric"
+                  maxLength={10}
                   autoComplete="off"
                   autoFocus
                 />
               </div>
               {error && <p className="text-[14px] text-danger">{error}</p>}
-              <button className="btn-primary w-full" disabled={busy}>
+              <button
+                className="btn-primary w-full"
+                disabled={busy || phone.length !== 10}
+              >
                 {busy ? "Sending…" : "Send OTP"}
               </button>
             </form>
@@ -94,9 +100,12 @@ export default function LoginPage() {
                 <input
                   className="input text-center text-[20px] tracking-[0.4em]"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
+                  onChange={(e) =>
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
                   placeholder="______"
                   inputMode="numeric"
+                  maxLength={6}
                   autoComplete="off"
                   autoFocus
                 />
@@ -107,7 +116,10 @@ export default function LoginPage() {
                 )}
               </div>
               {error && <p className="text-[14px] text-danger">{error}</p>}
-              <button className="btn-primary w-full" disabled={busy}>
+              <button
+                className="btn-primary w-full"
+                disabled={busy || otp.length !== 6}
+              >
                 {busy ? "Verifying…" : "Sign in"}
               </button>
               <button

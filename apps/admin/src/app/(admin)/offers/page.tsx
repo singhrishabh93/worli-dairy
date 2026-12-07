@@ -233,6 +233,7 @@ function OfferForm({ onCreated }: { onCreated: () => void }) {
           <input
             className="input"
             type="number"
+            min="0"
             step="0.01"
             value={value}
             onChange={(e) => setValue(e.target.value)}
@@ -243,6 +244,7 @@ function OfferForm({ onCreated }: { onCreated: () => void }) {
           <input
             className="input"
             type="number"
+            min="0"
             step="0.01"
             value={threshold}
             onChange={(e) => setThreshold(e.target.value)}
@@ -253,6 +255,7 @@ function OfferForm({ onCreated }: { onCreated: () => void }) {
           <input
             className="input"
             type="number"
+            min="0"
             value={trialDays}
             onChange={(e) => setTrialDays(e.target.value)}
           />
