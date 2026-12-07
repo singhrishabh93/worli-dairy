@@ -65,7 +65,15 @@ export default function AdminLayout({
               href="/dashboard"
               className="flex items-center gap-2 text-[13px] font-semibold tracking-tight"
             >
-              <span aria-hidden>🥛</span> Worli Dairy
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/worli-logo.png"
+                  alt="Worli Dairy"
+                  className="h-5 w-auto"
+                />
+              </span>
+              Worli Dairy
             </Link>
             <div className="flex items-center gap-4 text-[12px] text-white/70">
               {user?.name && (

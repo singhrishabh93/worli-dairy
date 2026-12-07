@@ -58,11 +58,13 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-parchment p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-apple bg-black text-2xl shadow-product">
-            🥛
-          </div>
-          <h1 className="text-[28px] font-semibold tracking-tight">Worli Dairy</h1>
-          <p className="mt-1 text-[15px] text-ink-muted">Admin console</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/worli-logo.png"
+            alt="Worli Dairy"
+            className="mx-auto mb-3 h-28 w-auto"
+          />
+          <p className="text-[15px] text-ink-muted">Admin console</p>
         </div>
 
         <div className="card">
