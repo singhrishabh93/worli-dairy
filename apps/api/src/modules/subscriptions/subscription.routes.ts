@@ -9,13 +9,21 @@ import {
   changeQuantity,
   createSubscription,
   getCalendar,
+  getDeliveryInstruction,
   listSubscriptions,
+  setDeliveryInstruction,
   setSubscriptionStatus,
   skipDate,
   unskipDate,
 } from "./subscription.service.js";
 
 const frequencies = ["DAILY", "ALTERNATE_DAYS", "WEEKLY"] as const;
+const deliveryInstructions = [
+  "RING_BELL",
+  "LEAVE_AT_DOOR",
+  "HANG_ON_GATE",
+  "NONE",
+] as const;
 
 /** Every consumer route needs the caller's customerId from the token. */
 function customerId(req: FastifyRequest): string {
@@ -99,6 +107,16 @@ export async function subscriptionRoutes(app: FastifyInstance) {
       .parse(req.body);
     const result = await addAddon(customerId(req), body);
     return reply.code(201).send(result);
+  });
+
+  // --- Delivery instruction (per customer) ---
+  app.get("/instruction", async (req) => getDeliveryInstruction(customerId(req)));
+
+  app.patch("/instruction", async (req) => {
+    const { instruction } = z
+      .object({ instruction: z.enum(deliveryInstructions) })
+      .parse(req.body);
+    return setDeliveryInstruction(customerId(req), instruction);
   });
 
   // --- Delivery calendar ---

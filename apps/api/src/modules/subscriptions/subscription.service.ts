@@ -216,6 +216,35 @@ export async function cancelVacation(customerId: string, vacationId: string) {
   return { cancelled: true };
 }
 
+const DELIVERY_INSTRUCTIONS = [
+  "RING_BELL",
+  "LEAVE_AT_DOOR",
+  "HANG_ON_GATE",
+  "NONE",
+] as const;
+type DeliveryInstruction = (typeof DELIVERY_INSTRUCTIONS)[number];
+
+/** The caller's current delivery instruction (defaults to NONE). */
+export async function getDeliveryInstruction(customerId: string) {
+  const customer = await prisma.customer.findUnique({
+    where: { id: customerId },
+    select: { deliveryInstruction: true },
+  });
+  return { instruction: customer?.deliveryInstruction ?? "NONE" };
+}
+
+/** Set the caller's standing delivery instruction. Applies to future stops. */
+export async function setDeliveryInstruction(
+  customerId: string,
+  instruction: DeliveryInstruction,
+) {
+  await prisma.customer.update({
+    where: { id: customerId },
+    data: { deliveryInstruction: instruction },
+  });
+  return { ok: true, instruction };
+}
+
 /** One-time add-on for a specific (editable) date. */
 export async function addAddon(
   customerId: string,
