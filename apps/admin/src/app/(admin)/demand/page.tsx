@@ -75,7 +75,7 @@ export default function DemandPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Demand / packing sheet</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-muted">
             Units to procure per product for the selected date.
           </p>
         </div>
@@ -103,13 +103,13 @@ export default function DemandPage() {
           <span
             className={`badge ${
               data.locked
-                ? "bg-slate-200 text-slate-600"
-                : "bg-emerald-100 text-emerald-700"
+                ? "bg-black/5 text-ink-muted"
+                : "bg-success/10 text-success"
             }`}
           >
             {data.locked ? "Locked (past cutoff)" : "Editable"}
           </span>
-          <span className="text-slate-500">
+          <span className="text-ink-muted">
             {data.items.length} products · {totalUnits} units
           </span>
           {!data.locked && (
@@ -128,12 +128,12 @@ export default function DemandPage() {
         {loading && !data ? (
           <Spinner />
         ) : !data?.items.length ? (
-          <p className="text-sm text-slate-400">No demand for {date}.</p>
+          <p className="text-sm text-ink-faint">No demand for {date}.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-hairline">
                   <th className="th">Product</th>
                   <th className="th">Unit</th>
                   <th className="th">Category</th>
@@ -142,14 +142,14 @@ export default function DemandPage() {
               </thead>
               <tbody>
                 {data.items.map((i) => (
-                  <tr key={i.product} className="border-b border-slate-50">
+                  <tr key={i.product} className="border-b border-hairline/60">
                     <td className="td font-medium">{i.product}</td>
-                    <td className="td text-slate-500">{i.unitLabel}</td>
-                    <td className="td text-slate-500">{i.category}</td>
+                    <td className="td text-ink-muted">{i.unitLabel}</td>
+                    <td className="td text-ink-muted">{i.category}</td>
                     <td className="td text-right font-semibold">{i.units}</td>
                   </tr>
                 ))}
-                <tr className="bg-slate-50">
+                <tr className="bg-parchment">
                   <td className="td font-bold" colSpan={3}>
                     Total
                   </td>

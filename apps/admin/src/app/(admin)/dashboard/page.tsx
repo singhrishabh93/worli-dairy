@@ -58,7 +58,7 @@ export default function DashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Today — {data.today}</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-muted">
             Live operations overview (IST)
           </p>
         </div>
@@ -106,16 +106,16 @@ export default function DashboardPage() {
       </div>
 
       <div className="card">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-ink-muted">
           By rider
         </h2>
         {status.routes.length === 0 ? (
-          <p className="text-sm text-slate-400">No stops for today yet.</p>
+          <p className="text-sm text-ink-faint">No stops for today yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-hairline">
                   <th className="th">Rider</th>
                   <th className="th text-right">Delivered</th>
                   <th className="th text-right">Pending</th>
@@ -124,13 +124,13 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {status.routes.map((r) => (
-                  <tr key={r.rider} className="border-b border-slate-50">
+                  <tr key={r.rider} className="border-b border-hairline/60">
                     <td className="td font-medium">{r.rider}</td>
-                    <td className="td text-right text-emerald-600">
+                    <td className="td text-right text-success">
                       {r.delivered}
                     </td>
-                    <td className="td text-right text-amber-600">{r.pending}</td>
-                    <td className="td text-right text-red-600">
+                    <td className="td text-right text-warn">{r.pending}</td>
+                    <td className="td text-right text-danger">
                       {r.notDelivered}
                     </td>
                   </tr>

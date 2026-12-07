@@ -69,7 +69,7 @@ export default function OffersPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Offers</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-muted">
             Server-evaluated promotions — trials, recharge bonuses, prepaid days.
           </p>
         </div>
@@ -93,7 +93,7 @@ export default function OffersPage() {
         <div className="card overflow-x-auto p-0">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-slate-100">
+              <tr className="border-b border-hairline">
                 <th className="th">Offer</th>
                 <th className="th">Type</th>
                 <th className="th">Value</th>
@@ -106,15 +106,15 @@ export default function OffersPage() {
             </thead>
             <tbody>
               {offers.map((o) => (
-                <tr key={o.id} className="border-b border-slate-50">
+                <tr key={o.id} className="border-b border-hairline/60">
                   <td className="td">
                     <div className="font-medium">{o.title}</div>
                     {o.code && (
-                      <div className="text-xs text-slate-400">{o.code}</div>
+                      <div className="text-xs text-ink-faint">{o.code}</div>
                     )}
                   </td>
-                  <td className="td text-slate-500">{TYPE_LABEL[o.type]}</td>
-                  <td className="td text-xs text-slate-600">
+                  <td className="td text-ink-muted">{TYPE_LABEL[o.type]}</td>
+                  <td className="td text-xs text-ink-muted">
                     {o.type === "RECHARGE_BONUS" &&
                       `+${formatPaise(o.valuePaise)} on ${formatPaise(o.thresholdPaise)}`}
                     {o.type === "SIGNUP_TRIAL" &&
@@ -122,16 +122,16 @@ export default function OffersPage() {
                     {o.type === "PREPAID_FREE_DAYS" &&
                       `${o.trialDays} free days on ${formatPaise(o.thresholdPaise)}`}
                   </td>
-                  <td className="td text-slate-500">
+                  <td className="td text-ink-muted">
                     {o.eligibility === "NEW_CUSTOMER" ? "New only" : "All"}
                   </td>
-                  <td className="td text-xs text-slate-500">
+                  <td className="td text-xs text-ink-muted">
                     {String(o.startDate).slice(0, 10)} →{" "}
                     {String(o.endDate).slice(0, 10)}
                   </td>
                   <td className="td text-right">
                     {o.timesUsed}
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-ink-faint">
                       {" "}
                       ({o.customersUsed} cust)
                     </span>
@@ -141,8 +141,8 @@ export default function OffersPage() {
                     <button
                       className={`badge ${
                         o.active
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-slate-200 text-slate-500"
+                          ? "bg-success/10 text-success"
+                          : "bg-black/5 text-ink-muted"
                       }`}
                       onClick={() => toggleActive(o)}
                     >

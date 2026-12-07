@@ -25,6 +25,7 @@ export default function AdminLayout({
   const pathname = usePathname();
   const [user, setUser] = useState<AdminUser | null>(null);
   const [ready, setReady] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!getToken()) {
@@ -35,9 +36,13 @@ export default function AdminLayout({
     setReady(true);
   }, [router]);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-slate-400">
+      <div className="flex min-h-screen items-center justify-center text-ink-faint">
         Loading…
       </div>
     );
@@ -48,28 +53,53 @@ export default function AdminLayout({
     router.replace("/login");
   }
 
+  const current = NAV.find((n) => pathname.startsWith(n.href))?.label ?? "Admin";
+
   return (
     <ToastProvider>
       <div className="min-h-screen">
-        <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-            <Link href="/dashboard" className="flex items-center gap-2 font-bold">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-sm text-white">
-                W
-              </span>
-              Worli Dairy
+        {/* Global nav — thin black bar (Apple signature) */}
+        <div className="bg-black text-white">
+          <div className="mx-auto flex h-11 max-w-content items-center justify-between px-4 sm:px-6">
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-2 text-[13px] font-semibold tracking-tight"
+            >
+              <span aria-hidden>🥛</span> Worli Dairy
             </Link>
-            <nav className="ml-4 flex flex-1 flex-wrap gap-1">
+            <div className="flex items-center gap-4 text-[12px] text-white/70">
+              {user?.name && (
+                <span className="hidden sm:inline">{user.name}</span>
+              )}
+              <button
+                className="transition hover:text-white"
+                onClick={logout}
+              >
+                Sign out
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Sub-nav — frosted parchment, sticky */}
+        <header className="surface-glass sticky top-0 z-40">
+          <div className="mx-auto flex h-[52px] max-w-content items-center justify-between px-4 sm:px-6">
+            <span className="text-[21px] font-semibold tracking-tight">
+              {current}
+            </span>
+
+            {/* Desktop links */}
+            <nav className="hidden items-center gap-1 lg:flex">
               {NAV.map((item) => {
                 const active = pathname.startsWith(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    className={`rounded-pill px-3 py-1.5 text-[14px] transition ${
                       active
-                        ? "bg-brand-light text-brand-dark"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "font-semibold text-action"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     {item.label}
@@ -77,17 +107,60 @@ export default function AdminLayout({
                 );
               })}
             </nav>
-            <div className="flex items-center gap-3">
-              <span className="hidden text-sm text-slate-500 sm:inline">
-                {user?.name}
-              </span>
-              <button className="btn-ghost px-3 py-1.5 text-xs" onClick={logout}>
-                Sign out
-              </button>
-            </div>
+
+            {/* Mobile menu button */}
+            <button
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink lg:hidden"
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                {menuOpen ? (
+                  <path
+                    d="M5 5l10 10M15 5L5 15"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                ) : (
+                  <path
+                    d="M3 6h14M3 10h14M3 14h14"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                )}
+              </svg>
+            </button>
           </div>
+
+          {/* Mobile dropdown */}
+          {menuOpen && (
+            <nav className="border-t border-hairline/60 bg-parchment/95 px-2 py-2 lg:hidden">
+              {NAV.map((item) => {
+                const active = pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`block rounded-xl px-4 py-3 text-[17px] transition ${
+                      active
+                        ? "bg-white font-semibold text-action"
+                        : "text-ink hover:bg-white/60"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
+
+        <main className="mx-auto max-w-content px-4 py-8 sm:px-6 sm:py-12">
+          {children}
+        </main>
       </div>
     </ToastProvider>
   );

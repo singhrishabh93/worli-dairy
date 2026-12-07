@@ -83,7 +83,7 @@ export default function CustomersPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Customers</h1>
-          <p className="text-sm text-slate-500">{customers.length} total</p>
+          <p className="text-sm text-ink-muted">{customers.length} total</p>
         </div>
         <input
           className="input max-w-xs"
@@ -99,7 +99,7 @@ export default function CustomersPage() {
         <div className="card overflow-x-auto p-0">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-slate-100">
+              <tr className="border-b border-hairline">
                 <th className="th">Customer</th>
                 <th className="th">Area</th>
                 <th className="th">Subscriptions</th>
@@ -111,23 +111,23 @@ export default function CustomersPage() {
             </thead>
             <tbody>
               {filtered.map((c) => (
-                <tr key={c.customerId} className="border-b border-slate-50 align-top">
+                <tr key={c.customerId} className="border-b border-hairline/60 align-top">
                   <td className="td">
                     <div className="font-medium">{c.name}</div>
-                    <div className="text-xs text-slate-400">{c.phone}</div>
+                    <div className="text-xs text-ink-faint">{c.phone}</div>
                   </td>
-                  <td className="td text-slate-500">{c.area ?? "—"}</td>
+                  <td className="td text-ink-muted">{c.area ?? "—"}</td>
                   <td className="td">
                     <div className="flex flex-col gap-1">
                       {c.subscriptions.length === 0 && (
-                        <span className="text-xs text-slate-400">None</span>
+                        <span className="text-xs text-ink-faint">None</span>
                       )}
                       {c.subscriptions.map((s) => (
                         <div key={s.id} className="flex items-center gap-2 text-xs">
                           <span>
                             {s.quantity}× {s.product}
                           </span>
-                          <span className="text-slate-400">{s.frequency}</span>
+                          <span className="text-ink-faint">{s.frequency}</span>
                           <StatusBadge status={s.status} />
                         </div>
                       ))}
@@ -136,7 +136,7 @@ export default function CustomersPage() {
                   <td className="td text-right">{c.streakCount}🔥</td>
                   <td
                     className={`td text-right font-semibold ${
-                      c.walletBalancePaise < 0 ? "text-red-600" : ""
+                      c.walletBalancePaise < 0 ? "text-danger" : ""
                     }`}
                   >
                     {formatPaise(c.walletBalancePaise)}
@@ -227,7 +227,7 @@ function WalletModal({
     >
       <div className="w-full max-w-sm card" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-bold">Adjust wallet</h2>
-        <p className="mb-4 text-sm text-slate-500">
+        <p className="mb-4 text-sm text-ink-muted">
           {customer.name} · current {formatPaise(customer.walletBalancePaise)}
         </p>
         <form onSubmit={submit} className="space-y-4">

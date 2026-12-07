@@ -6,9 +6,9 @@ import { api, ApiError, setSession, type AdminUser } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [phone, setPhone] = useState("9999999999");
+  const [phone, setPhone] = useState(""); // never prefilled — placeholder only
   const [otp, setOtp] = useState("");
-  const [devOtp, setDevOtp] = useState<string | null>(null);
+  const [devHint, setDevHint] = useState<string | null>(null);
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,10 +22,8 @@ export default function LoginPage() {
         "/auth/request-otp",
         { method: "POST", body: { phone }, auth: false },
       );
-      if (res.devOtp) {
-        setDevOtp(res.devOtp);
-        setOtp(res.devOtp);
-      }
+      // Show the demo code as a hint only — do NOT prefill the field.
+      if (res.devOtp) setDevHint(res.devOtp);
       setStep("otp");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not send OTP");
@@ -44,7 +42,7 @@ export default function LoginPage() {
         { method: "POST", body: { phone, otp }, auth: false },
       );
       if (res.user.role !== "ADMIN") {
-        setError("This account is not an admin. Use the admin login.");
+        setError("This account is not an admin.");
         setBusy(false);
         return;
       }
@@ -57,60 +55,62 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-screen items-center justify-center bg-parchment p-4">
       <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-xl font-bold text-white">
-            W
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-apple bg-black text-2xl shadow-product">
+            🥛
           </div>
-          <h1 className="text-xl font-bold">Worli Dairy</h1>
-          <p className="text-sm text-slate-500">Operations console</p>
+          <h1 className="text-[28px] font-semibold tracking-tight">Worli Dairy</h1>
+          <p className="mt-1 text-[15px] text-ink-muted">Admin console</p>
         </div>
 
         <div className="card">
           {step === "phone" ? (
-            <form onSubmit={requestOtp} className="space-y-4">
+            <form onSubmit={requestOtp} className="space-y-5">
               <div>
                 <label className="label">Admin phone</label>
                 <input
-                  className="input"
+                  className="input text-[17px]"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="9999999999"
                   inputMode="numeric"
+                  autoComplete="off"
                   autoFocus
                 />
               </div>
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              {error && <p className="text-[14px] text-danger">{error}</p>}
               <button className="btn-primary w-full" disabled={busy}>
                 {busy ? "Sending…" : "Send OTP"}
               </button>
             </form>
           ) : (
-            <form onSubmit={verify} className="space-y-4">
+            <form onSubmit={verify} className="space-y-5">
               <div>
                 <label className="label">Enter OTP</label>
                 <input
-                  className="input tracking-[0.3em]"
+                  className="input text-center text-[20px] tracking-[0.4em]"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="______"
                   inputMode="numeric"
+                  autoComplete="off"
                   autoFocus
                 />
-                {devOtp && (
-                  <p className="mt-1 text-xs text-slate-400">
-                    Dev OTP prefilled: <b>{devOtp}</b>
+                {devHint && (
+                  <p className="mt-2 text-[13px] text-ink-faint">
+                    Demo OTP: <b className="text-ink-muted">{devHint}</b>
                   </p>
                 )}
               </div>
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              {error && <p className="text-[14px] text-danger">{error}</p>}
               <button className="btn-primary w-full" disabled={busy}>
                 {busy ? "Verifying…" : "Sign in"}
               </button>
               <button
                 type="button"
-                className="w-full text-xs text-slate-400 hover:text-slate-600"
+                className="w-full text-[13px] text-ink-faint transition hover:text-ink-muted"
                 onClick={() => {
                   setStep("phone");
                   setError(null);
@@ -121,6 +121,9 @@ export default function LoginPage() {
             </form>
           )}
         </div>
+        <p className="mt-6 text-center text-[12px] text-ink-faint">
+          Worli Dairy · operations
+        </p>
       </div>
     </div>
   );

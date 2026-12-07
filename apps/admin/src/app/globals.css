@@ -6,39 +6,93 @@
   color-scheme: light;
 }
 
-body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-parchment text-ink antialiased;
+    font-family: theme("fontFamily.sans");
+    font-size: 17px; /* Apple reading pace */
+    line-height: 1.47;
+    letter-spacing: -0.01em;
+  }
+  /* The signature "Apple tight" tracking on headings. */
+  h1 {
+    letter-spacing: -0.03em;
+    line-height: 1.07;
+  }
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  /* Native controls pick up the ink/accent palette. */
+  input,
+  select,
+  button,
+  textarea {
+    font-family: inherit;
+  }
+  ::selection {
+    background: rgba(0, 102, 204, 0.15);
+  }
 }
 
 @layer components {
+  /* --- Surfaces --- */
   .card {
-    @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+    @apply rounded-apple border border-hairline/70 bg-white p-6;
   }
+  .surface-glass {
+    @apply border-b border-hairline/60 bg-parchment/80 backdrop-blur-xl backdrop-saturate-150;
+  }
+
+  /* --- Buttons: pill CTA grammar --- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 text-[15px] font-normal
+      transition-transform duration-100 ease-out
+      disabled:cursor-not-allowed disabled:opacity-40 active:scale-95
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus focus-visible:ring-offset-2;
   }
   .btn-primary {
-    @apply btn bg-brand text-white hover:bg-brand-dark;
+    @apply btn rounded-pill bg-action px-[22px] py-[11px] text-white hover:brightness-110;
   }
   .btn-ghost {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
+    @apply btn rounded-pill border border-action/40 bg-white px-[22px] py-[11px] text-action hover:bg-action/5;
   }
   .btn-danger {
-    @apply btn bg-red-600 text-white hover:bg-red-700;
+    @apply btn rounded-pill bg-danger px-[22px] py-[11px] text-white hover:brightness-110;
   }
+  .btn-dark {
+    @apply btn rounded-lg bg-ink px-[15px] py-2 text-[14px] text-white hover:brightness-125;
+  }
+
+  /* --- Forms --- */
   .input {
-    @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+    @apply w-full rounded-xl border border-hairline bg-white px-4 py-[10px] text-[15px] text-ink
+      outline-none transition
+      placeholder:text-ink-faint
+      focus:border-action focus:ring-2 focus:ring-action/15;
+  }
+  select.input {
+    @apply appearance-none bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%236e6e73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   .label {
-    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500;
+    @apply mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted;
   }
+
+  /* --- Tables --- */
   .th {
-    @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+    @apply px-4 py-3 text-left text-[12px] font-semibold uppercase tracking-[0.03em] text-ink-muted;
   }
   .td {
-    @apply px-3 py-2 text-sm text-slate-700;
+    @apply px-4 py-3 text-[15px] text-ink;
   }
+
+  /* --- Badges --- */
   .badge {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center rounded-pill px-2.5 py-0.5 text-[12px] font-medium;
   }
 }

@@ -62,7 +62,7 @@ export default function SettingsPage() {
     <div className="max-w-xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-ink-muted">
           Server-authoritative cutoff and rider lockout (IST). The hourly
           scheduler reads these live.
         </p>
@@ -82,7 +82,7 @@ export default function SettingsPage() {
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-ink-faint">
             Changes after {hourLabel(cutoff)} apply from the day after tomorrow.
           </p>
         </div>
@@ -100,7 +100,7 @@ export default function SettingsPage() {
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-ink-faint">
             Riders cannot mark deliveries after {hourLabel(lockout)}.
           </p>
         </div>
@@ -110,7 +110,7 @@ export default function SettingsPage() {
             {busy ? "Saving…" : "Save settings"}
           </button>
           {settings && (
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-ink-faint">
               Current: cutoff {hourLabel(settings.cutoffHour)} · lockout{" "}
               {hourLabel(settings.lockoutHour)}
             </span>

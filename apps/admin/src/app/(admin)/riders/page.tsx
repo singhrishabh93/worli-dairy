@@ -62,7 +62,7 @@ export default function RidersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Riders</h1>
-        <p className="text-sm text-slate-500">{riders.length} total</p>
+        <p className="text-sm text-ink-muted">{riders.length} total</p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -72,7 +72,7 @@ export default function RidersPage() {
           ) : (
             <table className="w-full">
               <thead>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-hairline">
                   <th className="th">Name</th>
                   <th className="th">Phone</th>
                   <th className="th text-right">Assigned customers</th>
@@ -80,9 +80,9 @@ export default function RidersPage() {
               </thead>
               <tbody>
                 {riders.map((r) => (
-                  <tr key={r.riderId} className="border-b border-slate-50">
+                  <tr key={r.riderId} className="border-b border-hairline/60">
                     <td className="td font-medium">{r.name}</td>
-                    <td className="td text-slate-500">{r.phone}</td>
+                    <td className="td text-ink-muted">{r.phone}</td>
                     <td className="td text-right">{r.assignedCustomers}</td>
                   </tr>
                 ))}
@@ -92,7 +92,7 @@ export default function RidersPage() {
         </div>
 
         <div className="card">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">
+          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-ink-muted">
             Add rider
           </h2>
           <form onSubmit={add} className="space-y-4">
