@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_sizes.dart';
+import 'app_type.dart';
 
 /// Builds the light & dark [ThemeData] from [AppPalette]. Material 3, with
 /// component themes tuned to the dairy design language.
@@ -41,10 +42,11 @@ class AppTheme {
       scaffoldBackgroundColor: p.background,
       canvasColor: p.background,
       extensions: [p],
-      textTheme: baseText.apply(
-        bodyColor: p.textPrimary,
-        displayColor: p.textPrimary,
-        fontFamily: null,
+      textTheme: AppType.textTheme(
+        baseText.apply(
+          bodyColor: p.textPrimary,
+          displayColor: p.textPrimary,
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: p.background,
@@ -147,6 +149,33 @@ class AppTheme {
         unselectedItemColor: p.textTertiary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
+      ),
+      // Material 3 NavigationBar: tint the selection pill with the brand blue
+      // (default would be the amber secondaryContainer).
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: p.surface,
+        // No pill behind the selected tab — only the icon + label turn blue.
+        indicatorColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: 0,
+        height: 64,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: AppFont.caption,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? p.brand : p.textTertiary,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 22,
+            color: selected ? p.brand : p.textTertiary,
+          );
+        }),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: p.surface,
