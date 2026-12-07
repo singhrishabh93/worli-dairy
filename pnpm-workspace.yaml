@@ -1,0 +1,4 @@
+packages:
+  - "apps/api"
+  # - "apps/admin"   # added when the Next.js admin is scaffolded
+  - "packages/*"

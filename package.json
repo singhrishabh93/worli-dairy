@@ -1,0 +1,27 @@
+{
+  "name": "worli-dairy",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.16.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "api:dev": "pnpm --filter @worli/api dev",
+    "api:build": "pnpm --filter @worli/api build",
+    "api:start": "pnpm --filter @worli/api start",
+    "api:test": "pnpm --filter @worli/api test",
+    "api:seed": "pnpm --filter @worli/api seed",
+    "api:migrate": "pnpm --filter @worli/api migrate",
+    "admin:dev": "pnpm --filter @worli/admin dev",
+    "admin:build": "pnpm --filter @worli/admin build"
+  }
+}

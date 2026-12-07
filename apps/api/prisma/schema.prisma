@@ -1,0 +1,422 @@
+// Worli Dairy — data model
+//
+// Conventions:
+//  - Money is stored in PAISE as integers (never floats). ₹60.00 = 6000.
+//  - Calendar dates (delivery date, subscription start, offer window) are IST
+//    date strings "YYYY-MM-DD". Instants (deliveredAt, createdAt) are UTC
+//    DateTime; all business decisions convert them to IST in code.
+//  - Idempotency: unique keys guard every money-moving / sync-sensitive path.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  CONSUMER
+  RIDER
+  ADMIN
+}
+
+enum ProductCategory {
+  MILK
+  CURD
+  PANEER
+  GHEE
+  BUTTER
+  OTHER
+}
+
+enum Frequency {
+  DAILY
+  ALTERNATE_DAYS
+  WEEKLY // specific weekdays, see Subscription.weekdays
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum DeliveryStatus {
+  PENDING
+  DELIVERED
+  NOT_DELIVERED
+}
+
+enum NotDeliveredReason {
+  CUSTOMER_UNAVAILABLE
+  GATE_LOCKED
+  ADDRESS_NOT_FOUND
+  MISSED_WINDOW // auto-set by the 07:00 IST server lockout; never charged
+}
+
+enum DeliveryInstruction {
+  RING_BELL
+  LEAVE_AT_DOOR
+  HANG_ON_GATE
+  NONE
+}
+
+enum WalletTxnType {
+  RECHARGE
+  DELIVERY_CHARGE
+  REFUND
+  OFFER_CREDIT
+  SIGNUP_BONUS
+  REFERRAL_CREDIT
+  MANUAL_CREDIT
+  MANUAL_DEBIT
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+}
+
+enum OfferType {
+  SIGNUP_TRIAL     // first N days of a product at a flat ₹1 (or any low price)
+  RECHARGE_BONUS   // bonus credit when recharge >= threshold
+  PREPAID_FREE_DAYS // N free delivery days on a prepaid plan
+}
+
+enum OfferEligibility {
+  ALL
+  NEW_CUSTOMER
+}
+
+// ---------------------------------------------------------------------------
+// Identity
+// ---------------------------------------------------------------------------
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String
+  role      Role     @default(CONSUMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  customer Customer?
+  rider    Rider?
+
+  @@index([role])
+}
+
+model Customer {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  addressLine String
+  area        String?
+  lat         Float?
+  lng         Float?
+
+  deliveryInstruction DeliveryInstruction @default(NONE)
+  deliveryNote        String?
+
+  // Running wallet balance in paise. Mutated only inside a DB transaction that
+  // also writes a WalletTransaction, so balance and ledger never diverge.
+  walletBalancePaise Int @default(0)
+
+  // Streak = consecutive days with a successful delivery and no failed payment.
+  streakCount        Int     @default(0)
+  lastStreakDate     String? // IST date the streak last advanced
+
+  assignedRiderId String?
+  assignedRider   Rider?  @relation(fields: [assignedRiderId], references: [id])
+
+  referralCode    String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subscriptions Subscription[]
+  addons        Addon[]
+  vacations     Vacation[]
+  deliveries    Delivery[]
+  walletTxns    WalletTransaction[]
+  payments      Payment[]
+  redemptions   OfferRedemption[]
+  rewards       Reward[]
+
+  @@index([assignedRiderId])
+}
+
+model Rider {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  customers  Customer[]
+  deliveries Delivery[]
+}
+
+// ---------------------------------------------------------------------------
+// Catalogue & subscriptions
+// ---------------------------------------------------------------------------
+
+model Product {
+  id         String          @id @default(cuid())
+  name       String
+  unitLabel  String // e.g. "500 ml", "200 g"
+  pricePaise Int
+  category   ProductCategory @default(OTHER)
+  active     Boolean         @default(true)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  subscriptions Subscription[]
+  addons        Addon[]
+  deliveryItems DeliveryItem[]
+}
+
+model Subscription {
+  id         String @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+
+  quantity  Int                @default(1)
+  frequency Frequency          @default(DAILY)
+  // For WEEKLY: IST weekday numbers (0=Sun .. 6=Sat, dayjs convention).
+  weekdays  Int[]              @default([])
+  startDate String // IST date "YYYY-MM-DD"; also the parity anchor for ALTERNATE_DAYS
+  status    SubscriptionStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  skips Skip[]
+
+  @@index([customerId])
+}
+
+// "Skip tomorrow" for a single subscription on a single date.
+model Skip {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  date           String // IST date "YYYY-MM-DD"
+  createdAt      DateTime     @default(now())
+
+  @@unique([subscriptionId, date])
+}
+
+// Vacation pause: no deliveries for this customer within [fromDate, toDate].
+model Vacation {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fromDate   String // inclusive, IST "YYYY-MM-DD"
+  toDate     String // inclusive, IST "YYYY-MM-DD"
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+}
+
+// One-time extra for a specific date, e.g. "1 extra curd tomorrow".
+model Addon {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  quantity   Int      @default(1)
+  date       String // IST date "YYYY-MM-DD"
+  createdAt  DateTime @default(now())
+
+  @@index([customerId, date])
+}
+
+// ---------------------------------------------------------------------------
+// Deliveries (materialised plan = single source of truth for a date)
+// ---------------------------------------------------------------------------
+
+// One stop per customer per date. Created when a date's plan is generated and
+// frozen once that date locks (cutoff of the previous evening). Rider route,
+// admin demand sheet and wallet charges all derive from these rows.
+model Delivery {
+  id         String   @id @default(cuid())
+  date       String // IST date "YYYY-MM-DD"
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  riderId    String?
+  rider      Rider?   @relation(fields: [riderId], references: [id])
+
+  sequence Int            @default(0) // stop order within the route
+  status   DeliveryStatus @default(PENDING)
+
+  notDeliveredReason NotDeliveredReason?
+
+  // Server-stamped instant the delivery action happened. For offline actions
+  // this is the client's claimed action time, accepted only after the server
+  // validates it against the lockout — never the sync time.
+  deliveredAt DateTime?
+
+  // Proof of delivery: GPS + timestamp (always available) and optional photo.
+  proofLat      Float?
+  proofLng      Float?
+  proofPhotoUrl String?
+
+  // Amount actually deducted for this stop (0 until delivered / if not charged).
+  chargedPaise Int @default(0)
+
+  // Idempotency: the offline client sends a stable action id; a replayed sync
+  // with the same id is a no-op that returns the stored result.
+  clientActionId String? @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items      DeliveryItem[]
+  walletTxn  WalletTransaction?
+
+  @@unique([date, customerId])
+  @@index([date, riderId])
+  @@index([date, status])
+}
+
+model DeliveryItem {
+  id         String @id @default(cuid())
+  deliveryId String
+  delivery   Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+
+  quantity       Int
+  unitPricePaise Int // snapshot at plan-generation time
+  isAddon        Boolean @default(false)
+
+  @@index([deliveryId])
+}
+
+// ---------------------------------------------------------------------------
+// Wallet, payments, offers, rewards
+// ---------------------------------------------------------------------------
+
+model WalletTransaction {
+  id         String        @id @default(cuid())
+  customerId String
+  customer   Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  amountPaise Int          // signed: credit > 0, debit < 0
+  type       WalletTxnType
+  balanceAfterPaise Int
+  note       String?
+
+  // 1:1 link to the delivery it charged (null for recharges/credits). The
+  // unique constraint means a given delivery can be charged at most once.
+  deliveryId String?   @unique
+  delivery   Delivery? @relation(fields: [deliveryId], references: [id])
+
+  paymentId String?
+  payment   Payment? @relation(fields: [paymentId], references: [id])
+
+  // Generic idempotency guard for any non-delivery money move.
+  idempotencyKey String? @unique
+
+  createdAt DateTime @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model Payment {
+  id         String        @id @default(cuid())
+  customerId String
+  customer   Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  razorpayOrderId   String  @unique
+  razorpayPaymentId String? @unique // set on success; unique => webhook can't double-credit
+
+  amountPaise Int
+  bonusPaise  Int           @default(0) // offer bonus credited on top
+  status      PaymentStatus @default(CREATED)
+
+  offerId String?
+  offer   Offer?  @relation(fields: [offerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  walletTxns WalletTransaction[]
+
+  @@index([customerId])
+}
+
+model Offer {
+  id    String @id @default(cuid())
+  code  String? @unique
+  title String
+  type  OfferType
+
+  // Interpreted per type:
+  //  RECHARGE_BONUS: thresholdPaise = min recharge, valuePaise = bonus
+  //  SIGNUP_TRIAL:   valuePaise = flat price per unit during trial, trialDays
+  //  PREPAID_FREE_DAYS: value = number of free days, thresholdPaise = plan min
+  valuePaise    Int  @default(0)
+  thresholdPaise Int @default(0)
+  trialDays     Int  @default(0)
+
+  eligibility         OfferEligibility @default(ALL)
+  usageLimitPerCustomer Int            @default(1)
+
+  startDate String // IST "YYYY-MM-DD"
+  endDate   String // IST "YYYY-MM-DD"
+  active    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  redemptions OfferRedemption[]
+  payments    Payment[]
+}
+
+model OfferRedemption {
+  id         String   @id @default(cuid())
+  offerId    String
+  offer      Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  benefitPaise Int    @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([offerId, customerId])
+}
+
+// Milestone rewards (7/30/90-day streaks). Unique so a milestone is earned once.
+model Reward {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  milestone  Int // streak day count: 7, 30, 90
+  benefitPaise Int    @default(0)
+  grantedAt  DateTime @default(now())
+
+  @@unique([customerId, milestone])
+}
+
+// ---------------------------------------------------------------------------
+// Runtime settings (single row) — admin-editable cutoff & lockout
+// ---------------------------------------------------------------------------
+
+model Settings {
+  id          Int      @id @default(1)
+  cutoffHour  Int      @default(20) // order cutoff, IST 24h
+  lockoutHour Int      @default(7)  // rider lockout, IST 24h
+  timezone    String   @default("Asia/Kolkata")
+  updatedAt   DateTime @updatedAt
+}

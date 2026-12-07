@@ -1,0 +1,18 @@
+# Local Postgres for development & API testing.
+# Production uses Neon; only DATABASE_URL changes.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: worli-dairy-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: worli
+      POSTGRES_PASSWORD: worli
+      POSTGRES_DB: worli_dairy
+    ports:
+      - "5433:5432"
+    volumes:
+      - worli_pgdata:/var/lib/postgresql/data
+
+volumes:
+  worli_pgdata:
