@@ -222,9 +222,27 @@ class _StopCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             fontSize: AppFont.bodyLg,
                             color: p.textPrimary)),
-                    Text(
-                      [stop.addressLine, if (stop.area != null) stop.area].join(', '),
-                      style: TextStyle(color: p.textSecondary, fontSize: AppFont.small),
+                    InkWell(
+                      onTap: () => _openMaps(
+                          [stop.addressLine, if (stop.area != null) stop.area]
+                              .join(', ')),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(LucideIcons.mapPin, size: 13, color: p.brand),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              [stop.addressLine, if (stop.area != null) stop.area]
+                                  .join(', '),
+                              style: TextStyle(
+                                  color: p.brand,
+                                  fontSize: AppFont.small,
+                                  decoration: TextDecoration.underline),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -313,6 +331,14 @@ class _StopCard extends StatelessWidget {
   Future<void> _callCustomer(String phone) async {
     final uri = Uri.parse('tel:$phone');
     if (await canLaunchUrl(uri)) await launchUrl(uri);
+  }
+
+  Future<void> _openMaps(String address) async {
+    final uri = Uri.parse(
+        'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address)}');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   Future<void> _notDelivered(BuildContext context) async {
