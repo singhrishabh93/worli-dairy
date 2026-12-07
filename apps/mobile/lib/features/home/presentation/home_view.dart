@@ -43,8 +43,12 @@ class HomeView extends StatelessWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          await context.read<WalletCubit>().load();
-          await context.read<SubscriptionsCubit>().load();
+          // Capture cubits before awaiting so we don't touch context across
+          // the async gap.
+          final wallet = context.read<WalletCubit>();
+          final subs = context.read<SubscriptionsCubit>();
+          await wallet.load();
+          await subs.load();
         },
         child: ListView(
           children: [
