@@ -1,0 +1,32 @@
+name: keep-alive
+
+# Render free web services spin down after ~15 min idle (first hit then cold-
+# starts ~50s). This pings both services every 10 min so a reviewer never waits
+# on a cold start during the submission window.
+#
+# IMPORTANT: GitHub only runs `schedule` triggers from the repo's DEFAULT branch.
+# This workflow therefore starts pinging once it is on `main` (merge the feature
+# branch). Until then, run it by hand from the Actions tab (workflow_dispatch).
+#
+# Free-tier note: Render gives 750 instance-hours/month per workspace. Two
+# always-awake services use ~672h over a 14-day window — within budget for the
+# submission, but it would exceed 750h if left on for a full month. Disable this
+# workflow after the review window.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API and Admin
+        run: |
+          for url in \
+            "https://worli-api.onrender.com/health" \
+            "https://worli-admin.onrender.com/login"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 90 "$url" || echo "000")
+            echo "$url -> $code"
+          done
