@@ -125,7 +125,7 @@ Data flows one way for correctness: a consumer change → API recomputes tomorro
 
 **7. Mechanic that most retains customers, and anti-abuse.** The **prepaid wallet + delivery streak with milestone rewards**: money already in the wallet plus a growing streak makes switching costly and habitual. Abuse (many fake accounts farming the first-7-days trial) is contained by **server-side per-customer usage limits**, one-time-per-account trial eligibility, and milestones that only pay out on *real delivered days* with no failed payment — so a throwaway account can't harvest rewards without actually receiving (and paying for) milk.
 
-**8. What I cut, and the next week.** **Cut (good-to-haves):** device push notifications, complaint-with-photo flow, empty-bottle return tracking, monthly PDF statement, scratch cards, rider leaderboard, CSV export of the demand sheet. **Next week:** device push for delivery + low-balance, the complaint→refund-to-wallet loop with photos, the demand-estimation model from Q4 wired into the admin sheet, and proof-of-delivery photo upload surfaced in the admin (schema + GPS/timestamp already captured).
+**8. What I cut, and the next week.** **Cut (good-to-haves):** device push notifications, complaint-with-photo flow, empty-bottle return tracking, scratch cards, rider leaderboard, and tiered loyalty levels (Silver/Gold). (The in-app monthly wallet statement and the admin CSV demand export *did* ship — they're in.) **Next week:** device push for delivery + low-balance, the complaint→refund-to-wallet loop with photos, the demand-estimation model from Q4 wired into the admin sheet, and proof-of-delivery photo upload surfaced in the admin (schema + GPS/timestamp already captured).
 
 ## AI-use note
 
