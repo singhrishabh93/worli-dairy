@@ -50,7 +50,7 @@
 
   /* --- Buttons: pill CTA grammar --- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 text-[15px] font-normal
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap text-[15px] font-normal
       transition-transform duration-100 ease-out
       disabled:cursor-not-allowed disabled:opacity-40 active:scale-95
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-focus focus-visible:ring-offset-2;

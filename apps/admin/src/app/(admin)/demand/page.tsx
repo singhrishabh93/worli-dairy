@@ -79,8 +79,8 @@ export default function DemandPage() {
             Units to procure per product for the selected date.
           </p>
         </div>
-        <div className="flex items-end gap-2">
-          <div>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-end">
+          <div className="sm:w-44">
             <label className="label">Date (IST)</label>
             <input
               type="date"
@@ -89,12 +89,18 @@ export default function DemandPage() {
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
-          <button className="btn-primary" onClick={() => load()}>
-            Load
-          </button>
-          <button className="btn-ghost" onClick={downloadCsv} disabled={!data?.items.length}>
-            Download CSV
-          </button>
+          <div className="flex gap-2">
+            <button className="btn-primary flex-1 sm:flex-none" onClick={() => load()}>
+              Load
+            </button>
+            <button
+              className="btn-ghost flex-1 sm:flex-none"
+              onClick={downloadCsv}
+              disabled={!data?.items.length}
+            >
+              Download CSV
+            </button>
+          </div>
         </div>
       </div>
 
@@ -131,7 +137,7 @@ export default function DemandPage() {
           <p className="text-sm text-ink-faint">No demand for {date}.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[460px]">
               <thead>
                 <tr className="border-b border-hairline">
                   <th className="th">Product</th>

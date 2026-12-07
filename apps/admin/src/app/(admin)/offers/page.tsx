@@ -29,6 +29,14 @@ const TYPE_LABEL: Record<Offer["type"], string> = {
   PREPAID_FREE_DAYS: "Prepaid free days",
 };
 
+function valueLabel(o: Offer): string {
+  if (o.type === "RECHARGE_BONUS")
+    return `+${formatPaise(o.valuePaise)} on ${formatPaise(o.thresholdPaise)}`;
+  if (o.type === "SIGNUP_TRIAL")
+    return `${formatPaise(o.valuePaise)}/unit · ${o.trialDays}d`;
+  return `${o.trialDays} free days on ${formatPaise(o.thresholdPaise)}`;
+}
+
 export default function OffersPage() {
   const toast = useToast();
   const [offers, setOffers] = useState<Offer[]>([]);
@@ -66,14 +74,17 @@ export default function OffersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Offers</h1>
           <p className="text-sm text-ink-muted">
             Server-evaluated promotions — trials, recharge bonuses, prepaid days.
           </p>
         </div>
-        <button className="btn-primary" onClick={() => setShowForm((s) => !s)}>
+        <button
+          className="btn-primary w-full sm:w-auto"
+          onClick={() => setShowForm((s) => !s)}
+        >
           {showForm ? "Close" : "New offer"}
         </button>
       </div>
@@ -89,8 +100,71 @@ export default function OffersPage() {
 
       {loading ? (
         <Spinner />
+      ) : offers.length === 0 ? (
+        <div className="card">
+          <p className="text-sm text-ink-faint">No offers yet.</p>
+        </div>
       ) : (
-        <div className="card overflow-x-auto p-0">
+        <>
+        {/* Mobile card list */}
+        <div className="space-y-3 lg:hidden">
+          {offers.map((o) => (
+            <div key={o.id} className="card space-y-3 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="font-semibold">{o.title}</div>
+                  {o.code && (
+                    <div className="text-xs text-ink-faint">{o.code}</div>
+                  )}
+                  <div className="text-[13px] text-ink-muted">
+                    {TYPE_LABEL[o.type]}
+                  </div>
+                </div>
+                <button
+                  className={`badge shrink-0 ${
+                    o.active
+                      ? "bg-success/10 text-success"
+                      : "bg-black/5 text-ink-muted"
+                  }`}
+                  onClick={() => toggleActive(o)}
+                >
+                  {o.active ? "active" : "inactive"}
+                </button>
+              </div>
+              <div className="text-[14px] text-ink">{valueLabel(o)}</div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
+                <div>
+                  <div className="text-ink-faint">Eligibility</div>
+                  <div className="text-ink-muted">
+                    {o.eligibility === "NEW_CUSTOMER" ? "New only" : "All"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-ink-faint">Window</div>
+                  <div className="text-ink-muted">
+                    {String(o.startDate).slice(0, 10)} →{" "}
+                    {String(o.endDate).slice(0, 10)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-ink-faint">Used</div>
+                  <div className="text-ink-muted">
+                    {o.timesUsed} ({o.customersUsed} cust)
+                  </div>
+                </div>
+                <div>
+                  <div className="text-ink-faint">Benefit paid</div>
+                  <div className="text-ink-muted">
+                    {formatPaise(o.totalBenefitPaise)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden card overflow-x-auto p-0 lg:block">
           <table className="w-full">
             <thead>
               <tr className="border-b border-hairline">
@@ -154,6 +228,7 @@ export default function OffersPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

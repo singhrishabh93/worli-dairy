@@ -78,8 +78,8 @@ export default function DeliveriesPage() {
             Live per-rider progress and daily revenue.
           </p>
         </div>
-        <div className="flex items-end gap-2">
-          <div>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-end">
+          <div className="sm:w-44">
             <label className="label">Date (IST)</label>
             <input
               type="date"
@@ -88,12 +88,19 @@ export default function DeliveriesPage() {
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
-          <button className="btn-primary" onClick={() => load()}>
-            Load
-          </button>
-          <button className="btn-ghost" onClick={sweep} disabled={busy} title="Mark pending stops past the 07:00 lockout as not-delivered">
-            {busy ? "Sweeping…" : "Sweep missed window"}
-          </button>
+          <div className="flex gap-2">
+            <button className="btn-primary flex-1 sm:flex-none" onClick={() => load()}>
+              Load
+            </button>
+            <button
+              className="btn-ghost flex-1 sm:flex-none"
+              onClick={sweep}
+              disabled={busy}
+              title="Mark pending stops past the 07:00 lockout as not-delivered"
+            >
+              {busy ? "Sweeping…" : "Sweep missed window"}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -116,7 +123,7 @@ export default function DeliveriesPage() {
               <p className="text-sm text-ink-faint">No stops for {date}.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[460px]">
                   <thead>
                     <tr className="border-b border-hairline">
                       <th className="th">Rider</th>

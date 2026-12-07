@@ -86,7 +86,7 @@ export default function CustomersPage() {
           <p className="text-sm text-ink-muted">{customers.length} total</p>
         </div>
         <input
-          className="input max-w-xs"
+          className="input w-full sm:max-w-xs"
           placeholder="Search name / phone / area"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -95,8 +95,87 @@ export default function CustomersPage() {
 
       {loading ? (
         <Spinner />
+      ) : filtered.length === 0 ? (
+        <div className="card">
+          <p className="text-sm text-ink-faint">No customers match “{q}”.</p>
+        </div>
       ) : (
-        <div className="card overflow-x-auto p-0">
+        <>
+        {/* Mobile card list */}
+        <div className="space-y-3 lg:hidden">
+          {filtered.map((c) => (
+            <div key={c.customerId} className="card space-y-3 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="font-semibold">{c.name}</div>
+                  <div className="text-[13px] text-ink-faint">{c.phone}</div>
+                  <div className="text-[13px] text-ink-muted">
+                    {c.area ?? "—"}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div
+                    className={`font-semibold ${
+                      c.walletBalancePaise < 0 ? "text-danger" : ""
+                    }`}
+                  >
+                    {formatPaise(c.walletBalancePaise)}
+                  </div>
+                  <div className="text-[13px] text-ink-faint">
+                    {c.streakCount}🔥 streak
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                {c.subscriptions.length === 0 ? (
+                  <span className="text-[13px] text-ink-faint">
+                    No subscriptions
+                  </span>
+                ) : (
+                  c.subscriptions.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex flex-wrap items-center gap-2 text-[13px]"
+                    >
+                      <span>
+                        {s.quantity}× {s.product}
+                      </span>
+                      <span className="text-ink-faint">{s.frequency}</span>
+                      <StatusBadge status={s.status} />
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <select
+                  className="input flex-1 py-2 text-[14px]"
+                  value={c.assignedRiderId ?? ""}
+                  onChange={(e) => assign(c.customerId, e.target.value)}
+                >
+                  <option value="" disabled>
+                    Assign rider…
+                  </option>
+                  {riders.map((r) => (
+                    <option key={r.riderId} value={r.riderId}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className="btn-ghost shrink-0 px-4 py-2 text-[14px]"
+                  onClick={() => setAdjust(c)}
+                >
+                  Wallet
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden card overflow-x-auto p-0 lg:block">
           <table className="w-full">
             <thead>
               <tr className="border-b border-hairline">
@@ -170,6 +249,7 @@ export default function CustomersPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {adjust && (
