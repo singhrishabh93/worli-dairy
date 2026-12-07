@@ -1,0 +1,55 @@
+# Render Blueprint — Worli Dairy
+# Two web services (API + Next.js admin) on the free tier, deploying from this
+# monorepo. Postgres is a separate Neon database; set DATABASE_URL below.
+#
+# NOTE (free tier): services cold-start after ~15 min idle, so the in-process
+# node-cron jobs (20:00 cutoff lock, 07:00 lockout sweep) only fire while the
+# service is awake. The 07:00 lockout itself is enforced on every write
+# (server validates the action time), so correctness does not depend on cron;
+# the sweep can also be triggered from the admin panel (POST /admin/plan/sweep).
+
+services:
+  # ---- Backend API (single source of truth) ----
+  - type: web
+    name: worli-api
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @worli/api build
+    # migrate + seed-once, then start. migrate deploy & seed-if-empty are
+    # idempotent, so this is safe on every (re)boot.
+    startCommand: pnpm --filter @worli/api release && pnpm --filter @worli/api start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL        # Neon pooled connection string (set in dashboard / via API)
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MOCK_OTP
+        value: "123456"
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+  # ---- Admin panel (Next.js, browser client of the API) ----
+  - type: web
+    name: worli-admin
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @worli/admin build
+    startCommand: pnpm --filter @worli/admin start
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_URL  # set to the deployed worli-api URL
+        sync: false

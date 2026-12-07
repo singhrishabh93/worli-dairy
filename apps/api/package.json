@@ -18,6 +18,8 @@
     "migrate:deploy": "prisma migrate deploy",
     "generate": "prisma generate",
     "seed": "tsx prisma/seed.ts",
+    "seed:if-empty": "tsx prisma/seed-if-empty.ts",
+    "release": "prisma migrate deploy && tsx prisma/seed-if-empty.ts",
     "studio": "prisma studio"
   },
   "prisma": {

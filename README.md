@@ -37,8 +37,33 @@ worli-dairy/
 - **One source of truth** — a consumer skip removes the stop from the rider route *and* the admin demand sheet.
 - **Razorpay** — order created on server, signature/webhook verified on server, wallet credited once. Key secret never ships in the app.
 
+## Deploy (Render + Neon)
+
+The repo ships a `render.yaml` blueprint for two free-tier web services
+(`worli-api`, `worli-admin`) plus a Neon Postgres database.
+
+1. **Database** — create a Neon project and copy its **pooled** connection
+   string.
+2. **API** (`worli-api`) — set env vars: `DATABASE_URL` (the Neon string),
+   `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`.
+   `JWT_SECRET` is auto-generated; `MOCK_OTP=123456`. On boot it runs
+   `prisma migrate deploy` then seeds demo data **only if the DB is empty**
+   (`pnpm --filter @worli/api release`), so reboots never wipe data.
+3. **Admin** (`worli-admin`) — set `NEXT_PUBLIC_API_URL` to the deployed API URL.
+
+Health check: `GET /health`. Server clock proof: `GET /meta/time` (always IST).
+
+> Free-tier note: services cold-start after idle, so the in-process cron jobs
+> (20:00 cutoff lock, 07:00 lockout sweep) only fire while awake. The 07:00
+> lockout is enforced on **every write** regardless of cron; the sweep can also
+> be run from the admin panel (`POST /admin/plan/sweep`).
+
 ## Status
 
-Scaffolding in progress. See TODO sections below.
+API + admin are feature-complete and verified end-to-end via live API tests
+(auth, subscriptions, cutoff, wallet, rider deliver/not-delivered, 07:00
+lockout, offline-sync idempotency, Razorpay recharge + webhook no-double-credit,
+one-source-of-truth demand/route, admin ops). Flutter mobile app is separate.
 
-<!-- TODO: setup instructions, architecture overview, assumptions, business-question answers, AI-use note, role logins -->
+<!-- TODO: architecture overview, assumptions, business-question answers, AI-use note, role logins table -->
+
