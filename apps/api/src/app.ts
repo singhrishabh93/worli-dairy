@@ -10,6 +10,7 @@ import { settingsRoutes } from "./modules/settings/settings.routes.js";
 import { subscriptionRoutes } from "./modules/subscriptions/subscription.routes.js";
 import { walletRoutes } from "./modules/wallet/wallet.routes.js";
 import { riderRoutes } from "./modules/deliveries/delivery.routes.js";
+import { paymentRoutes } from "./modules/payments/payment.routes.js";
 
 /**
  * Build the Fastify app. Kept separate from `main.ts` so tests can spin up an
@@ -32,6 +33,24 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(jwt, {
     secret: env.JWT_SECRET,
   });
+
+  // Keep the raw JSON body (Razorpay webhook signatures are computed over it)
+  // while still parsing JSON for every route as usual.
+  app.addContentTypeParser(
+    "application/json",
+    { parseAs: "buffer" },
+    (_req, body, done) => {
+      (_req as { rawBody?: Buffer }).rawBody = body as Buffer;
+      try {
+        const parsed = (body as Buffer).length
+          ? JSON.parse(body.toString())
+          : {};
+        done(null, parsed);
+      } catch (err) {
+        done(err as Error, undefined);
+      }
+    },
+  );
 
   registerErrorHandler(app);
 
@@ -57,9 +76,9 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(subscriptionRoutes, { prefix: "/subscriptions" });
   await app.register(walletRoutes, { prefix: "/wallet" });
   await app.register(riderRoutes, { prefix: "/rider" });
+  await app.register(paymentRoutes, { prefix: "/payments" });
   // Registered as they land:
   // await app.register(adminRoutes, { prefix: "/admin" });
-  // await app.register(paymentRoutes, { prefix: "/payments" });
 
   return app;
 }
