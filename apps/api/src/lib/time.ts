@@ -90,3 +90,53 @@ export function isDeliveryActionWithinWindow(
 ): boolean {
   return !isAfterLockout(actionAt, lockoutHour);
 }
+
+// --- Calendar-date helpers (operate on IST "YYYY-MM-DD" strings) ---
+
+/** Parse an IST date string to the instant of its 00:00 IST. */
+export function fromISTDate(date: ISTDate): Dayjs {
+  return dayjs.tz(date, IST_TZ);
+}
+
+/** The cutoff instant that locks deliveries for date D: (D-1) at cutoffHour IST. */
+export function cutoffForDeliveryDate(date: ISTDate, cutoffHour: number): Dayjs {
+  return fromISTDate(date)
+    .subtract(1, "day")
+    .hour(cutoffHour)
+    .minute(0)
+    .second(0)
+    .millisecond(0);
+}
+
+/**
+ * Is delivery date D already locked as of `now`? True once the previous
+ * evening's cutoff has passed — consumer changes can no longer affect D.
+ */
+export function isDeliveryDateLocked(
+  date: ISTDate,
+  now: Dayjs,
+  cutoffHour: number,
+): boolean {
+  return now.isSameOrAfter(cutoffForDeliveryDate(date, cutoffHour));
+}
+
+/** IST weekday for a date: 0=Sun .. 6=Sat (matches Subscription.weekdays). */
+export function istWeekday(date: ISTDate): number {
+  return fromISTDate(date).day();
+}
+
+/** Whole-day difference a - b (both IST date strings). */
+export function daysBetweenISTDates(a: ISTDate, b: ISTDate): number {
+  return fromISTDate(a).diff(fromISTDate(b), "day");
+}
+
+/** Inclusive list of IST dates from `from` to `to`. */
+export function istDateRange(from: ISTDate, to: ISTDate): ISTDate[] {
+  const span = daysBetweenISTDates(to, from);
+  const out: ISTDate[] = [];
+  const start = fromISTDate(from);
+  for (let i = 0; i <= span && i <= 400; i++) {
+    out.push(istDateString(start.add(i, "day")));
+  }
+  return out;
+}

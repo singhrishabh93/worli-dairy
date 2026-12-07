@@ -7,6 +7,7 @@ import { registerErrorHandler } from "./lib/errors.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { catalogueRoutes } from "./modules/catalogue/catalogue.routes.js";
 import { settingsRoutes } from "./modules/settings/settings.routes.js";
+import { subscriptionRoutes } from "./modules/subscriptions/subscription.routes.js";
 
 /**
  * Build the Fastify app. Kept separate from `main.ts` so tests can spin up an
@@ -51,8 +52,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(authRoutes, { prefix: "/auth" });
   await app.register(catalogueRoutes, { prefix: "/catalogue" });
   await app.register(settingsRoutes, { prefix: "/settings" });
+  await app.register(subscriptionRoutes, { prefix: "/subscriptions" });
   // Registered as they land:
-  // await app.register(subscriptionRoutes, { prefix: "/subscriptions" });
   // await app.register(walletRoutes, { prefix: "/wallet" });
   // await app.register(riderRoutes, { prefix: "/rider" });
   // await app.register(adminRoutes, { prefix: "/admin" });
