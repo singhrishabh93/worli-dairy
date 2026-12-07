@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import '../../../app/bloc/session_cubit.dart';
 import '../../../app/bloc/theme_cubit.dart';
 import '../../../app/di/app_di.dart';
 import '../../../core/services/session_manager.dart';
+import '../../profile/presentation/views/profile_view.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/utils/money.dart';
@@ -34,14 +34,10 @@ class HomeView extends StatelessWidget {
             onPressed: () =>
                 context.read<ThemeCubit>().toggle(Theme.of(context).brightness),
           ),
-          PopupMenuButton<String>(
+          IconButton(
+            tooltip: 'Profile',
             icon: const Icon(LucideIcons.user),
-            onSelected: (v) {
-              if (v == 'signout') context.read<SessionCubit>().signOut();
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'signout', child: Text('Sign out')),
-            ],
+            onPressed: () => Navigator.of(context).push(ProfileView.route()),
           ),
         ],
       ),
@@ -195,11 +191,12 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      (LucideIcons.milk, 'Subscriptions', 1),
-      (LucideIcons.calendar, 'Calendar', 2),
-      (LucideIcons.wallet, 'Wallet', 3),
-      (LucideIcons.gift, 'Offers', 4),
+    final p = context.palette;
+    final items = <(IconData, String, String, Color, int)>[
+      (LucideIcons.milk, 'Subscriptions', 'Manage your plan', p.brand, 1),
+      (LucideIcons.calendarDays, 'Calendar', 'See deliveries', p.accent, 2),
+      (LucideIcons.wallet, 'Wallet', 'Balance & recharge', p.success, 3),
+      (LucideIcons.gift, 'Offers', 'Rewards & streaks', p.danger, 4),
     ];
     return GridView.count(
       crossAxisCount: context.gridColumns(phone: 2, tablet: 4),
@@ -207,19 +204,33 @@ class _QuickActions extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: AppSpace.md,
       crossAxisSpacing: AppSpace.md,
-      childAspectRatio: 1.6,
+      childAspectRatio: 1.45,
       children: [
-        for (final (icon, label, tab) in items)
-          _ActionTile(icon: icon, label: label, onTap: () => onNavigate(tab)),
+        for (final (icon, label, sub, color, tab) in items)
+          _ActionTile(
+            icon: icon,
+            label: label,
+            subtitle: sub,
+            color: color,
+            onTap: () => onNavigate(tab),
+          ),
       ],
     );
   }
 }
 
 class _ActionTile extends StatelessWidget {
-  const _ActionTile({required this.icon, required this.label, required this.onTap});
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
   final IconData icon;
   final String label;
+  final String subtitle;
+  final Color color;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
@@ -231,11 +242,27 @@ class _ActionTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: p.brand),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
           const Spacer(),
           Text(label,
               style: TextStyle(
-                  fontWeight: FontWeight.w600, color: p.textPrimary)),
+                  fontWeight: FontWeight.w700,
+                  fontSize: AppFont.body,
+                  color: p.textPrimary)),
+          const SizedBox(height: 2),
+          Text(subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: AppFont.caption, color: p.textTertiary)),
         ],
       ),
     );
