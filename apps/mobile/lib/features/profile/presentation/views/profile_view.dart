@@ -12,6 +12,7 @@ import '../../../../core/theme/app_type.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/snack.dart';
+import '../../../subscriptions/presentation/views/delivery_instruction_row.dart';
 
 /// Account screen — identity, preferences, and sign-out. Pushed from the
 /// person icon in the home app bar.
@@ -155,16 +156,24 @@ class ProfileView extends StatelessWidget {
                     const SizedBox(height: AppSpace.sm),
                     AppCard(
                       padding: EdgeInsets.zero,
-                      child: _InfoRow(
-                        icon: isDark ? LucideIcons.moon : LucideIcons.sun,
-                        label: 'Dark mode',
-                        value: isDark ? 'On' : 'Off',
-                        trailing: Switch(
-                          value: isDark,
-                          onChanged: (_) => context
-                              .read<ThemeCubit>()
-                              .toggle(Theme.of(context).brightness),
-                        ),
+                      child: Column(
+                        children: [
+                          _InfoRow(
+                            icon: isDark ? LucideIcons.moon : LucideIcons.sun,
+                            label: 'Dark mode',
+                            value: isDark ? 'On' : 'Off',
+                            trailing: Switch(
+                              value: isDark,
+                              onChanged: (_) => context
+                                  .read<ThemeCubit>()
+                                  .toggle(Theme.of(context).brightness),
+                            ),
+                          ),
+                          if (!isRider) ...[
+                            _divider(p),
+                            const DeliveryInstructionRow(),
+                          ],
+                        ],
                       ),
                     ),
                     const SizedBox(height: AppSpace.xl),

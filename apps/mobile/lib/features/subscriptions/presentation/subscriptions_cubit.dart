@@ -72,6 +72,20 @@ class SubscriptionsCubit extends Cubit<SubscriptionsState> {
   Future<void> skip(String id, String date) => _repo.skip(id, date);
   Future<void> unskip(String id, String date) => _repo.unskip(id, date);
 
+  /// One-time add-on for a specific editable date.
+  Future<void> addAddon({
+    required String productId,
+    required int quantity,
+    required String date,
+  }) async {
+    await _repo.addAddon(
+      productId: productId,
+      quantity: quantity,
+      date: date,
+    );
+    await _refreshSilently();
+  }
+
   Future<String> create({
     required String productId,
     required int quantity,

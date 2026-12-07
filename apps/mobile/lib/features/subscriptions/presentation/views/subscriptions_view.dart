@@ -14,6 +14,7 @@ import '../../../../core/widgets/snack.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../data/subscription_models.dart';
 import '../subscriptions_cubit.dart';
+import 'addon_sheet.dart';
 import 'create_subscription_sheet.dart';
 
 class SubscriptionsView extends StatelessWidget {
@@ -22,7 +23,16 @@ class SubscriptionsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My subscriptions')),
+      appBar: AppBar(
+        title: const Text('My subscriptions'),
+        actions: [
+          IconButton(
+            tooltip: 'One-time add-on',
+            icon: const Icon(LucideIcons.calendarPlus),
+            onPressed: () => _openAddon(context),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openCreate(context),
         icon: const Icon(LucideIcons.plus),
@@ -75,6 +85,19 @@ class SubscriptionsView extends StatelessWidget {
       builder: (_) => BlocProvider.value(
         value: cubit,
         child: const CreateSubscriptionSheet(),
+      ),
+    );
+  }
+
+  void _openAddon(BuildContext context) {
+    final cubit = context.read<SubscriptionsCubit>();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: const AddonSheet(),
       ),
     );
   }

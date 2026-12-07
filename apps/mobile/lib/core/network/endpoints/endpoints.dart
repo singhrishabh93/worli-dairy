@@ -22,6 +22,7 @@ class Endpoints {
   static const vacations = '/subscriptions/vacations';
   static String vacation(String id) => '/subscriptions/vacations/$id';
   static const addons = '/subscriptions/addons';
+  static const instruction = '/subscriptions/instruction';
   static const calendar = '/subscriptions/calendar';
 
   // Consumer — wallet

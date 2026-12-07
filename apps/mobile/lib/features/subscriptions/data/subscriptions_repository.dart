@@ -91,6 +91,45 @@ class SubscriptionsRepository {
     }
   }
 
+  /// One-time add-on for a specific editable date. Returns the server's
+  /// change-effect message when present, else a simple confirmation.
+  Future<void> addAddon({
+    required String productId,
+    required int quantity,
+    required String date,
+  }) async {
+    try {
+      await _dio.post(Endpoints.addons, data: {
+        'productId': productId,
+        'quantity': quantity,
+        'date': date,
+      });
+    } catch (e) {
+      throw Failure.from(e);
+    }
+  }
+
+  /// Current standing delivery instruction (RING_BELL / LEAVE_AT_DOOR /
+  /// HANG_ON_GATE / NONE).
+  Future<String> getInstruction() async {
+    try {
+      final res = await _dio.get(Endpoints.instruction);
+      return (res.data['instruction'] as String?) ?? 'NONE';
+    } catch (e) {
+      throw Failure.from(e);
+    }
+  }
+
+  Future<String> setInstruction(String instruction) async {
+    try {
+      final res = await _dio
+          .patch(Endpoints.instruction, data: {'instruction': instruction});
+      return (res.data['instruction'] as String?) ?? instruction;
+    } catch (e) {
+      throw Failure.from(e);
+    }
+  }
+
   Future<List<CalendarDay>> calendar(String from, String to) async {
     try {
       final res = await _dio.get(Endpoints.calendar,
