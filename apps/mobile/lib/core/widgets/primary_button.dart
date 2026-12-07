@@ -10,6 +10,10 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.busy = false,
     this.icon,
+    this.background,
+    this.foreground,
+    this.disabledBackground,
+    this.disabledForeground,
   });
 
   final String label;
@@ -17,10 +21,30 @@ class PrimaryButton extends StatelessWidget {
   final bool busy;
   final IconData? icon;
 
+  /// Optional colour overrides. When any is set, the button renders a visible
+  /// disabled state (grey pill) instead of the near-transparent Material
+  /// default — useful on photo backgrounds like the login screen.
+  final Color? background;
+  final Color? foreground;
+  final Color? disabledBackground;
+  final Color? disabledForeground;
+
   @override
   Widget build(BuildContext context) {
+    final hasOverride = background != null ||
+        foreground != null ||
+        disabledBackground != null ||
+        disabledForeground != null;
     return ElevatedButton(
       onPressed: busy ? null : onPressed,
+      style: hasOverride
+          ? ElevatedButton.styleFrom(
+              backgroundColor: background,
+              foregroundColor: foreground,
+              disabledBackgroundColor: disabledBackground,
+              disabledForegroundColor: disabledForeground,
+            )
+          : null,
       child: busy
           ? const SizedBox(
               height: 22,
