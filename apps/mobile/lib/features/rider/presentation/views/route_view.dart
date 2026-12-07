@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../app/bloc/session_cubit.dart';
 import '../../../../app/bloc/theme_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../profile/presentation/views/profile_view.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -31,14 +31,10 @@ class RouteView extends StatelessWidget {
             onPressed: () =>
                 context.read<ThemeCubit>().toggle(Theme.of(context).brightness),
           ),
-          PopupMenuButton<String>(
+          IconButton(
+            tooltip: 'Profile',
             icon: const Icon(LucideIcons.user),
-            onSelected: (v) {
-              if (v == 'signout') context.read<SessionCubit>().signOut();
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'signout', child: Text('Sign out')),
-            ],
+            onPressed: () => Navigator.of(context).push(ProfileView.route()),
           ),
         ],
       ),
@@ -111,7 +107,7 @@ class _SyncBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(offline ? LucideIcons.cloudOff : LucideIcons.cloudUpload,
+          Icon(offline ? LucideIcons.cloudOff : LucideIcons.uploadCloud,
               size: 20, color: color),
           const SizedBox(width: AppSpace.sm),
           Expanded(
@@ -184,6 +180,17 @@ class _StatBox extends StatelessWidget {
   }
 }
 
+/// Turns a raw instruction code like `LEAVE_AT_DOOR` into "Leave at door".
+/// Returns null for empty / `NONE` so we show nothing instead of a placeholder.
+String? _prettyInstruction(String? raw) {
+  if (raw == null) return null;
+  final v = raw.trim();
+  if (v.isEmpty || v.toUpperCase() == 'NONE') return null;
+  final words = v.replaceAll(RegExp(r'[_\-]+'), ' ').toLowerCase().trim();
+  if (words.isEmpty) return null;
+  return words[0].toUpperCase() + words.substring(1);
+}
+
 class _StopCard extends StatelessWidget {
   const _StopCard({required this.stop});
   final RouteStop stop;
@@ -241,15 +248,14 @@ class _StopCard extends StatelessWidget {
                   ],
                 ),
               )),
-          if (stop.deliveryInstruction != null &&
-              stop.deliveryInstruction!.isNotEmpty) ...[
+          if (_prettyInstruction(stop.deliveryInstruction) != null) ...[
             const SizedBox(height: AppSpace.sm),
             Row(
               children: [
                 Icon(LucideIcons.info, size: 14, color: p.textTertiary),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(stop.deliveryInstruction!,
+                  child: Text(_prettyInstruction(stop.deliveryInstruction)!,
                       style: TextStyle(
                           color: p.textSecondary,
                           fontSize: AppFont.small,
