@@ -7,6 +7,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../core/widgets/app_select_field.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/snack.dart';
@@ -122,16 +123,13 @@ class _CreateSubscriptionSheetState extends State<CreateSubscriptionSheet> {
             else ...[
               LabeledField(
                 label: 'Product',
-                child: DropdownButtonFormField<Product>(
+                child: AppSelectField<Product>(
                   value: _selected,
-                  isExpanded: true,
-                  items: [
-                    for (final pr in _products!)
-                      DropdownMenuItem(
-                        value: pr,
-                        child: Text('${pr.name} · ${Money.compact(pr.pricePaise)}'),
-                      ),
-                  ],
+                  items: _products!,
+                  hint: 'Select a product',
+                  sheetTitle: 'Choose a product',
+                  labelOf: (pr) =>
+                      '${pr.name} · ${Money.compact(pr.pricePaise)}',
                   onChanged: (v) => setState(() => _selected = v),
                 ),
               ),
