@@ -79,6 +79,16 @@
     @apply appearance-none bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-10;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%236e6e73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
+  /* Keep the native date picker arrow off the right edge, not flush to the border. */
+  input[type="date"].input {
+    @apply pr-5;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    margin-left: 0.25rem;
+    margin-right: 0.25rem;
+    opacity: 0.55;
+    cursor: pointer;
+  }
   .label {
     @apply mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted;
   }
