@@ -11,6 +11,7 @@ import { subscriptionRoutes } from "./modules/subscriptions/subscription.routes.
 import { walletRoutes } from "./modules/wallet/wallet.routes.js";
 import { riderRoutes } from "./modules/deliveries/delivery.routes.js";
 import { paymentRoutes } from "./modules/payments/payment.routes.js";
+import { offerRoutes } from "./modules/offers/offer.routes.js";
 
 /**
  * Build the Fastify app. Kept separate from `main.ts` so tests can spin up an
@@ -77,6 +78,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(walletRoutes, { prefix: "/wallet" });
   await app.register(riderRoutes, { prefix: "/rider" });
   await app.register(paymentRoutes, { prefix: "/payments" });
+  await app.register(offerRoutes, { prefix: "/offers" });
   // Registered as they land:
   // await app.register(adminRoutes, { prefix: "/admin" });
 

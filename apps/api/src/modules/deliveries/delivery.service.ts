@@ -3,7 +3,12 @@ import { prisma } from "../../lib/prisma.js";
 import { getSettings } from "../../lib/settings.js";
 import { conflict, forbidden, notFound } from "../../lib/errors.js";
 import { toISTDate, type ISTDate } from "../../lib/time.js";
+import { formatPaise } from "../../lib/money.js";
 import { applyWalletTxnTx } from "../wallet/wallet.service.js";
+import {
+  computeDeliveryChargePaise,
+  grantStreakRewards,
+} from "../offers/offer.service.js";
 import {
   evaluateDeliveredAction,
   type DeliverDecisionCode,
@@ -77,7 +82,7 @@ export async function getLoadSummary(riderId: string, date: ISTDate) {
 async function loadOwnedDelivery(riderId: string, deliveryId: string) {
   const delivery = await prisma.delivery.findUnique({
     where: { id: deliveryId },
-    include: { items: true },
+    include: { items: { include: { product: true } } },
   });
   if (!delivery) throw notFound("Stop not found");
   if (delivery.riderId !== riderId) throw forbidden("Not your stop");
@@ -122,10 +127,20 @@ export async function markDelivered(
     throw conflict(decision.code, DECISION_MESSAGE[decision.code]);
   }
 
-  const amountPaise = delivery.items.reduce(
-    (n, i) => n + i.quantity * i.unitPricePaise,
-    0,
+  // Charge is computed server-side and includes any active trial discount.
+  const { chargedPaise, savingPaise } = await computeDeliveryChargePaise(
+    delivery.customerId,
+    delivery.date,
+    delivery.items.map((i) => ({
+      quantity: i.quantity,
+      unitPricePaise: i.unitPricePaise,
+      category: i.product.category,
+    })),
   );
+  const note =
+    savingPaise > 0
+      ? `Delivery ${delivery.date} (trial saved ${formatPaise(savingPaise)})`
+      : `Delivery ${delivery.date}`;
 
   const updated = await prisma.$transaction(async (tx) => {
     const d = await tx.delivery.update({
@@ -137,20 +152,23 @@ export async function markDelivered(
         proofLng: input.lng,
         proofPhotoUrl: input.photoUrl,
         clientActionId: input.clientActionId,
-        chargedPaise: amountPaise,
+        chargedPaise,
       },
     });
     await applyWalletTxnTx(tx, {
       customerId: delivery.customerId,
-      amountPaise: -amountPaise,
+      amountPaise: -chargedPaise,
       type: "DELIVERY_CHARGE",
-      note: `Delivery ${delivery.date}`,
+      note,
       deliveryId,
     });
     return d;
   });
 
-  return { status: updated.status, chargedPaise: amountPaise };
+  // Advance streak + grant any milestone reward reached (idempotent).
+  const { streak } = await grantStreakRewards(delivery.customerId);
+
+  return { status: updated.status, chargedPaise, savingPaise, streak };
 }
 
 export interface MarkNotDeliveredInput {
