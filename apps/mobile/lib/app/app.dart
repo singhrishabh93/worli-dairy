@@ -33,6 +33,12 @@ class App extends StatelessWidget {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: themeMode,
+            // Tap anywhere outside a field to dismiss the keyboard, app-wide.
+            builder: (context, child) => GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: child,
+            ),
             home: const _RootGate(),
           );
         },
@@ -54,21 +60,29 @@ class _RootGateState extends State<_RootGate> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 1100), () {
+    // Hold long enough for the splash entrance to play out fully.
+    Future.delayed(const Duration(milliseconds: 1900), () {
       if (mounted) setState(() => _splashDone = true);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_splashDone) return const SplashView();
-
-    return BlocBuilder<SessionCubit, AuthUser?>(
-      builder: (context, user) {
-        if (user == null) return const LoginView();
-        if (user.isRider) return const RiderShell();
-        return const ConsumerShell();
-      },
+    // Cross-fade from the splash into the first real screen.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 450),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: !_splashDone
+          ? const SplashView()
+          : BlocBuilder<SessionCubit, AuthUser?>(
+              key: const ValueKey('root-routed'),
+              builder: (context, user) {
+                if (user == null) return const LoginView();
+                if (user.isRider) return const RiderShell();
+                return const ConsumerShell();
+              },
+            ),
     );
   }
 }
